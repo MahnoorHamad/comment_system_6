@@ -1,0 +1,108 @@
+{
+  "info": {
+    "name": "Comment System API",
+    "_postman_id": "abcd1234-5678-90ef-abcd-1234567890ab",
+    "description": "Postman collection for testing Comment System endpoints with auto token",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "token", "value": ""},
+    {"key": "baseUrl", "value": "http://localhost/comment-system"}
+  ],
+  "item": [
+    {
+      "name": "Register User",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"user@test.com\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": {"raw": "{{baseUrl}}/register.php"}
+      }
+    },
+    {
+      "name": "Login User",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@test.com\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": {"raw": "{{baseUrl}}/login.php"}
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.environment.set('token', jsonData.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Comments for Post",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/comments/read.php?postId=1",
+          "query":[{"key":"postId","value":"1"}]
+        }
+      }
+    },
+    {
+      "name": "Create Comment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{token}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"This is a test comment.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/comments/create.php?postId=1",
+          "query":[{"key":"postId","value":"1"}]
+        }
+      }
+    },
+    {
+      "name": "Update Comment",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{token}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"Updated comment content.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/comments/update.php?id=1",
+          "query":[{"key":"id","value":"1"}]
+        }
+      }
+    },
+    {
+      "name": "Delete Comment",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {"key": "Authorization", "value": "Bearer {{token}}"}
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/comments/delete.php?id=1",
+          "query":[{"key":"id","value":"1"}]
+        }
+      }
+    }
+  ]
+}
